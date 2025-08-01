@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Servo Motor Control</title>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      text-align: center;
+      padding: 50px;
+    }
+
+    h1 {
+      font-weight: bold;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      background-color: #3498db;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    #servo-status {
+      font-size: 20px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Servo Motor Control Panel</h1>
+  <button onclick="rotateServo(360)">Rotate to 360°</button>
+  <button onclick="rotateServo(0)">Rotate to 0°</button>
+  <div id="servo-status">Status: ...</div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBo41yfxA-XuM4nF4ISYW2_B5qTSW45AtY",
+      authDomain: "vending-31018.firebaseapp.com",
+      databaseURL: "https://vending-31018-default-rtdb.firebaseio.com",
+      projectId: "vending-31018",
+      storageBucket: "vending-31018.appspot.com",
+      messagingSenderId: "538188463039",
+      appId: "1:538188463039:web:d6936de3ef361a3f1f3f0a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    function rotateServo(angle) {
+      database.ref("servo/angle").set(angle)
+        .then(() => {
+          console.log("Angle set to " + angle);
+        })
+        .catch((error) => {
+          alert("Error writing to Firebase: " + error.message);
+        });
+    }
+
+    // Realtime status update
+    database.ref("servo/angle").on("value", (snapshot) => {
+      const angle = snapshot.val();
+      document.getElementById("servo-status").innerText =
+        `Status: Rotated to ${angle}°`;
+    });
+  </script>
+</body>
+</html>
